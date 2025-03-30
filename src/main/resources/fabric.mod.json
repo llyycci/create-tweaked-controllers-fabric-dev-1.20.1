@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "create_tweaked_controllers",
+  "version": "${version}",
+  "name": "Create_Tweaked_Controllers",
+  "description": "A Create Addon that adds a way of controlling contraptions using an advanced controller.Compatible with Create 0.5.1+",
+  "authors": [
+    "llyycci"
+  ],
+  "contact": {
+    "sources": "https://github.com/llyycci/create-tweaked-controllers-fabric-dev-1.20.1"
+  },
+  "license": "CC0",
+  "icon": "assets/create_tweaked_controllers/logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers"
+    ],
+    "client": [
+      "com.llyycci.create_tweaked_controllers.CTC_Client"
+    ]
+  },
+  "mixins": [
+    "create_tweaked_controllers.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "create": "${create_version}",
+    "minecraft": "${minecraft_version}"
+  }
+}
