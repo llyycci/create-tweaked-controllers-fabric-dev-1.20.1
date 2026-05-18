@@ -2,7 +2,7 @@ package com.llyycci.create_tweaked_controllers.config;
 
 import com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers;
 
-import com.simibubi.create.foundation.config.ConfigBase;
+import net.createmod.catnip.config.ConfigBase;
 
 import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
 import fuzs.forgeconfigapiport.api.config.v2.ModConfigEvents;

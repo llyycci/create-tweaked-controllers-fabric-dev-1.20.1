@@ -8,16 +8,11 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 
+import com.llyycci.create_tweaked_controllers.input.*;
 import org.lwjgl.glfw.GLFW;
 
 import com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers;
-import com.llyycci.create_tweaked_controllers.input.GenericInput;
 import com.llyycci.create_tweaked_controllers.input.GenericInput.InputType;
-import com.llyycci.create_tweaked_controllers.input.JoystickAxisInput;
-import com.llyycci.create_tweaked_controllers.input.JoystickButtonInput;
-import com.llyycci.create_tweaked_controllers.input.KeyboardInput;
-import com.llyycci.create_tweaked_controllers.input.MouseAxisInput;
-import com.llyycci.create_tweaked_controllers.input.MouseButtonInput;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 
 import net.minecraft.client.KeyMapping;
@@ -26,6 +21,7 @@ import net.minecraft.client.Minecraft;
 public class ControlProfile {
     public GenericInput[] layout = new GenericInput[25];
     public boolean hasJoystickInput = false;
+	public boolean hasMouseScroll = false;
     public ArrayList<KeyMapping> duplicatedKeys = new ArrayList<KeyMapping>();
 
     public static final byte CURRENT_VERSION_MAJOR = (byte) 0x01;
@@ -238,34 +234,69 @@ public class ControlProfile {
             InitDefaultLayout(ControlType.KEYBOARD_MOUSE);
             return;
         } else try {
-            FileInputStream file = new FileInputStream(f);
-            DataInputStream buf = new DataInputStream(file);
-            for (int i = 0; i < layout.length; i++) {
-                switch (InputType.GetType(buf.readByte()))
-                {
-                    case NONE:
-                        layout[i] = null;
-                        break;
-                    case JOYSTICK_BUTTON:
-                        layout[i] = new JoystickButtonInput();
-                        break;
-                    case JOYSTICK_AXIS:
-                        layout[i] = new JoystickAxisInput();
-                        break;
-                    case MOUSE_BUTTON:
-                        layout[i] = new MouseButtonInput();
-                        break;
-                    case MOUSE_AXIS:
-                        layout[i] = new MouseAxisInput();
-                        break;
-                    case KEYBOARD_KEY:
-                        layout[i] = new KeyboardInput();
-                        break;
-                    default:
-                        throw new IOException("Corrupted Profile Data!");
-                }
-                if (layout[i] != null) layout[i].Deserialize(buf);
-            }
+			boolean isOldFormat = false;
+			FileInputStream file = new FileInputStream(f);
+			DataInputStream buf = new DataInputStream(file);
+			for (int i = 0; i < layout.length; i++) {
+				byte id = buf.readByte();
+
+				if (id < InputType.values().length) {
+					switch (InputType.GetType(id)) {
+						case NONE:
+							layout[i] = null;
+							break;
+						case JOYSTICK_BUTTON:
+							layout[i] = new JoystickButtonInput();
+							break;
+						case JOYSTICK_AXIS:
+							layout[i] = new JoystickAxisInput();
+							break;
+						case MOUSE_BUTTON:
+							layout[i] = new MouseButtonInput();
+							break;
+						case MOUSE_AXIS:
+							layout[i] = new MouseAxisInput();
+							break;
+						case MOUSE_WHEEL:
+							if (isOldFormat)
+								layout[i] = new KeyboardInput();
+							else
+								layout[i] = new MouseWheelInput();
+							break;
+						case KEYBOARD_KEY:
+							layout[i] = new KeyboardInput();
+							break;
+						default:
+							throw new IOException("Corrupted Profile Data!");
+					}
+				} else {
+					layout[i] = null;
+				}
+
+				if (layout[i] != null)
+					layout[i].Deserialize(buf);
+
+				// So turns out I messed up when adding mouse wheel inputs and accidentally made most of the
+				// controller save files before 1.2.6 invalid. This code attempts to detect it and try loading
+				if (layout[i] == null || !layout[i].IsDataCoherent()) {
+					if (isOldFormat) {
+						Create_Tweaked_Controllers.error("Error loading controller profile \""+path+"\"!");
+						return;
+					}
+
+					isOldFormat = true;
+					file.close();
+					file = new FileInputStream(f);
+					buf = new DataInputStream(file);
+					Create_Tweaked_Controllers.log("Error loading controller profile, trying out the old format");
+					i = -1;
+					continue;
+				}
+			}
+			if (isOldFormat) {
+				Create_Tweaked_Controllers.log("Successfully recovered old format, saving again to avoid future issues");
+				Save(path);
+			}
             file.close();
         }
         catch (IOException e) {
@@ -332,6 +363,7 @@ public class ControlProfile {
             case MOUSE_BUTTON:
                 return i.GetValue();
             case MOUSE_AXIS:
+			case MOUSE_WHEEL:
                 return i.GetValue() + 60;
             case KEYBOARD_KEY:
                 return i.GetValue() + 512;
@@ -347,9 +379,10 @@ public class ControlProfile {
         hasJoystickInput = false;
         for (int i = 0; i < 25; i++) {
             if (layout[i] == null) continue;
-            if (layout[i].GetType() != InputType.JOYSTICK_AXIS && layout[i].GetType() != InputType.JOYSTICK_BUTTON) continue;
-            hasJoystickInput = true;
-            break;
+			if (layout[i].GetType() == InputType.JOYSTICK_AXIS || layout[i].GetType() == InputType.JOYSTICK_BUTTON)
+				hasJoystickInput = true;
+			else if (layout[i].GetType() == InputType.MOUSE_WHEEL)
+				hasMouseScroll = true;
         }
         for (KeyMapping key : Minecraft.getInstance().options.keyMappings) {
             if (key.isUnbound()) continue;

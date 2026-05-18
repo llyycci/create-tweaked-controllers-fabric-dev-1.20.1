@@ -2,7 +2,8 @@ package com.llyycci.create_tweaked_controllers.block;
 
 import com.llyycci.create_tweaked_controllers.item.ModItems;
 import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.content.schematics.requirement.ISpecialBlockItemRequirement;
+//import com.simibubi.create.content.schematics.requirement.ISpecialBlockItemRequirement;
+import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.block.IBE;
 
@@ -29,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 
 public class TweakedLecternControllerBlock extends LecternBlock
-	implements IBE<TweakedLecternControllerBlockEntity>, ISpecialBlockItemRequirement, BlockPickInteractionAware {
+	implements IBE<TweakedLecternControllerBlockEntity>, SpecialBlockItemRequirement, BlockPickInteractionAware {
 	//注意，0.5.1版本所用的ISpecialBlockItemRequirement在6.0.0版本中变更为SpecialBlockItemRequirement
 	public TweakedLecternControllerBlock(Properties properties) {
 		super(properties);

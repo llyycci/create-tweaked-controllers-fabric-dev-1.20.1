@@ -46,7 +46,12 @@ public class JoystickButtonInput implements GenericInput {
         return buttonID < JoystickInputs.GetButtonCount() && buttonID >= 0;
     }
 
-    @Override
+	@Override
+	public boolean IsDataCoherent() {
+		return buttonID >= 0 && buttonID < 512;
+	}
+
+	@Override
     public void Serialize(DataOutputStream buf) throws IOException {
         buf.writeBoolean(invertValue);
         buf.writeInt(buttonID);

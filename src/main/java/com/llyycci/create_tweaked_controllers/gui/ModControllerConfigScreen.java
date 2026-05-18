@@ -3,7 +3,7 @@ package com.llyycci.create_tweaked_controllers.gui;
 import java.util.function.Consumer;
 
 import com.llyycci.create_tweaked_controllers.config.ModConfigs;
-
+import com.llyycci.create_tweaked_controllers.input.*;
 import org.joml.Vector3f;
 
 import com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers;
@@ -12,19 +12,12 @@ import com.llyycci.create_tweaked_controllers.controller.ControlType;
 import com.llyycci.create_tweaked_controllers.controller.TweakedControlsUtil;
 import com.llyycci.create_tweaked_controllers.gui.InputConfig.ColoredButton;
 import com.llyycci.create_tweaked_controllers.gui.InputConfig.InputList;
-import com.llyycci.create_tweaked_controllers.input.GamepadInputs;
-import com.llyycci.create_tweaked_controllers.input.JoystickAxisInput;
-import com.llyycci.create_tweaked_controllers.input.JoystickButtonInput;
-import com.llyycci.create_tweaked_controllers.input.JoystickInputs;
-import com.llyycci.create_tweaked_controllers.input.KeyboardInput;
-import com.llyycci.create_tweaked_controllers.input.MouseAxisInput;
-import com.llyycci.create_tweaked_controllers.input.MouseButtonInput;
-import com.llyycci.create_tweaked_controllers.input.MouseCursorHandler;
+
 import com.mojang.blaze3d.Blaze3D;
-import com.simibubi.create.foundation.gui.AbstractSimiScreen;
-import com.simibubi.create.foundation.gui.ConfirmationScreen;
-import com.simibubi.create.foundation.gui.ConfirmationScreen.Response;
-import com.simibubi.create.foundation.gui.ScreenOpener;
+import net.createmod.catnip.gui.AbstractSimiScreen;
+import net.createmod.catnip.gui.ConfirmationScreen;
+import net.createmod.catnip.gui.ConfirmationScreen.Response;
+import net.createmod.catnip.gui.ScreenOpener;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -164,7 +157,8 @@ public class ModControllerConfigScreen extends AbstractSimiScreen {
     @Override
     protected void renderWindow(GuiGraphics ms, int mouseX, int mouseY, float partialTicks) {
         TweakedControlsUtil.GuiUpdate();
-        if (selectedInput != -1 && (HandleMouseMovement() || HandleJoystickButtons() || HandleJoystickAxis())) {
+		MouseCursorHandler.SetShouldCancelScroll(selectedInput != -1);
+		if (selectedInput != -1 && (HandleMouseMovement() || HandleJoystickButtons() || HandleJoystickAxis() || HandleMouseScroll())) {
             selectedInput = -1;
             saved = false;
             TweakedControlsUtil.profile.UpdateProfileData();
@@ -195,12 +189,14 @@ public class ModControllerConfigScreen extends AbstractSimiScreen {
             controllerButtons[i].SetColorFactor(GamepadInputs.buttons[i] ? 1.0f : 50/255.0f);
         }
         renderSelectedInput();
+		MouseCursorHandler.ResetScrollDelta();
     }
 
     public void SetActiveInput(int index) {
         selectedInput = index;
         MouseCursorHandler.ResetCenter();
         JoystickInputs.StoreAxisValues();
+		JoystickInputs.StoreButtonsValues();
     }
 
     public int GetActiveInput()
@@ -223,11 +219,22 @@ public class ModControllerConfigScreen extends AbstractSimiScreen {
         return false;
     }
 
+	private boolean HandleMouseScroll() {
+		float delta = (float)MouseCursorHandler.GetScrollDelta();
+		if (Math.abs(delta) >= 1) {
+			TweakedControlsUtil.profile.layout[selectedInput] = new MouseWheelInput(0, Math.copySign(1.0f, delta));
+			return true;
+		}
+		return false;
+	}
+
     private boolean HandleJoystickButtons() {
         if (!JoystickInputs.HasJoystick()) return false;
         int val = JoystickInputs.GetFirstButton();
         if (val < 0) return false;
-        TweakedControlsUtil.profile.layout[selectedInput] = new JoystickButtonInput(val);
+		JoystickButtonInput input = new JoystickButtonInput(val);
+		input.invertValue = JoystickInputs.GetStoredButton(val);
+		TweakedControlsUtil.profile.layout[selectedInput] = input;
         return true;
     }
 

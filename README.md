@@ -1,6 +1,8 @@
 # Create: Tweaked Controllers (for Fabric)
 
-*Unofficial transplantation*
+*Unofficial port*
+
+Based on [Create: Tweaked Controllers MC1.20.1-v1.2.7](https://github.com/getItemFromBlock/Create-Tweaked-Controllers)
 
 <img src="src/main/resources/assets/create_tweaked_controllers/logo.png" width="" height="100">
 
@@ -48,5 +50,8 @@ Due to a Create limitation, if a network is updated too many times it will break
 
 The joystick axis are directly read from GLFW. With most if not all gamepads, the +X axis points to the right, and the +Y axis points down.
 
-IF YOU USE A NINTENDO CONTROLLER, YOU MIGHT WANT TO TAKE A LOOK AT THIS: [https://github.com/getItemFromBlock/Create-Tweaked-Controllers/issues/1](https://github.com/getItemFromBlock/Create-Tweaked-Controllers/issues/1).
+IF YOU USE A NINTENDO CONTROLLER, YOU MIGHT WANT TO TAKE A LOOK AT [THIS](https://github.com/getItemFromBlock/Create-Tweaked-Controllers/issues/1).
 
+## UPDATE
+
+Now the mod is compatible with Create Fabric 6.0.8

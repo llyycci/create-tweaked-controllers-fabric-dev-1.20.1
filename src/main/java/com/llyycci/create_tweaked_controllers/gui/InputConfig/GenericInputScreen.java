@@ -3,8 +3,9 @@ package com.llyycci.create_tweaked_controllers.gui.InputConfig;
 import com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers;
 import com.llyycci.create_tweaked_controllers.controller.TweakedControlsUtil;
 import com.llyycci.create_tweaked_controllers.input.GenericInput;
-import com.simibubi.create.foundation.gui.AbstractSimiScreen;
-import com.simibubi.create.foundation.gui.ScreenOpener;
+import com.llyycci.create_tweaked_controllers.input.MouseCursorHandler;
+import net.createmod.catnip.gui.AbstractSimiScreen;
+import net.createmod.catnip.gui.ScreenOpener;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -79,6 +80,7 @@ public abstract class GenericInputScreen extends AbstractSimiScreen {
         String name = inputName.getString() + " : " + comp.getString();
         int w = font.width(name);
         graphics.drawString(font, name, (width - w) / 2, 10, 0xffffff);
+		MouseCursorHandler.ResetScrollDelta();
     }
 
     protected abstract void Populate();

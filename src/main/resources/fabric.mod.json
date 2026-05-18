@@ -3,7 +3,7 @@
   "id": "create_tweaked_controllers",
   "version": "${version}",
   "name": "Create_Tweaked_Controllers",
-  "description": "A Create Addon that adds a way of controlling contraptions using an advanced controller.Compatible with Create 0.5.1+",
+  "description": "A Create Addon that adds a way of controlling contraptions using an advanced controller.Compatible with Create 6.0.8.1",
   "authors": [
     "llyycci"
   ],

@@ -9,7 +9,7 @@ import com.llyycci.create_tweaked_controllers.input.ModInputEvents;
 import com.llyycci.create_tweaked_controllers.input.MouseCursorHandler;
 import com.mojang.blaze3d.platform.Window;
 
-import com.simibubi.create.foundation.config.ui.BaseConfigScreen;
+import net.createmod.catnip.config.ui.BaseConfigScreen;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -28,7 +28,7 @@ public class CTC_Client implements ClientModInitializer {
 		ModClientEvents.register();//注册ModClientEvents
 		//注册配置界面
 		BaseConfigScreen.setDefaultActionFor(Create_Tweaked_Controllers.ID, screen ->screen
-				.withTitles("Gameplay Settings", null, null)
+				.withButtonLabels("Gameplay Settings", null, null)//旧版为withTitles，新版为withButtonLabels
 				.withSpecs(ModConfigs.client().specification, null, null));
 		Minecraft.getInstance().execute(()-> {MouseCursorHandler.InitValues();});//初始化鼠标位置
 	}

@@ -2,6 +2,7 @@ package com.llyycci.create_tweaked_controllers.input;
 
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
+import java.util.Collections;
 import java.util.Vector;
 
 import org.lwjgl.glfw.GLFW;
@@ -9,6 +10,7 @@ import org.lwjgl.glfw.GLFW;
 public class JoystickInputs {
     private static Vector<Boolean> buttons = new Vector<>(0);
     private static Vector<Float> axis = new Vector<>(0);
+	private static Vector<Boolean> storedButtons = new Vector<>(0);
     private static Vector<Float> storedAxis = new Vector<>(0);
 
     protected static int selectedJoystick = -1;
@@ -54,16 +56,36 @@ public class JoystickInputs {
     private static void SelectJoystick(int id) {
         selectedJoystick = id;
         ByteBuffer b = GLFW.glfwGetJoystickButtons(selectedJoystick);
-        buttons = new Vector<>(b.limit());
-        for (int i = 0; i < b.limit(); i++) {
-            buttons.add(false);
-        }
-        FloatBuffer a = GLFW.glfwGetJoystickAxes(selectedJoystick);
-        axis = new Vector<>(a.limit());
-        storedAxis = new Vector<>(a.limit());
-        for (int i = 0; i < a.limit(); i++) {
-            axis.add(0.0f);
-            storedAxis.add(0.0f);
+		if (b == null)
+		{
+			buttons = new Vector<>();
+			storedButtons = new Vector<>();
+		}
+		else
+		{
+			buttons = new Vector<>(b.limit());
+			storedButtons = new Vector<>(b.limit());
+			for (int i = 0; i < b.limit(); i++)
+			{
+				buttons.add(false);
+				storedButtons.add(false);
+			}
+		}
+
+		FloatBuffer a = GLFW.glfwGetJoystickAxes(selectedJoystick);
+		if (a == null)
+		{
+			axis = new Vector<>();
+			storedAxis = new Vector<>();
+		}
+		else {
+			axis = new Vector<>(a.limit());
+			storedAxis = new Vector<>(a.limit());
+			for (int i = 0; i < a.limit(); i++)
+			{
+				axis.add(0.0f);
+				storedAxis.add(0.0f);
+			}
         }
     }
 
@@ -102,12 +124,8 @@ public class JoystickInputs {
     }
 
     public static void Empty() {
-        for (int i = 0; i < buttons.size(); i++) {
-            buttons.set(i, false);
-        }
-        for (int i = 0; i < axis.size(); i++) {
-            axis.set(i, 0.0f);
-        }
+		Collections.fill(buttons, false);
+		Collections.fill(axis, 0.0f);
     }
 
     public static void Fill(ByteBuffer b, FloatBuffer a) {
@@ -125,9 +143,15 @@ public class JoystickInputs {
         }
     }
 
+	public static void StoreButtonsValues() {
+		for (int i = 0; i < buttons.size(); i++) {
+			storedButtons.set(i, buttons.get(i));
+		}
+	}
+
     public static int GetFirstButton() {
         for (int i = 0; i < buttons.size(); i++) {
-            if (buttons.get(i)) return i;
+			if (buttons.get(i) != storedButtons.get(i)) return i;
         }
         return -1;
     }
@@ -143,4 +167,6 @@ public class JoystickInputs {
     {
         return storedAxis.get(index);
     }
+
+	public static boolean GetStoredButton(int index) { return storedButtons.get(index); }
 }

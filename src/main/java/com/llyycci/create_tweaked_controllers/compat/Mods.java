@@ -3,10 +3,8 @@ package com.llyycci.create_tweaked_controllers.compat;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-//import net.createmod.catnip.lang.Lang;
-//import net.createmod.catnip.platform.CatnipServices;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.RegisteredObjects;
+import net.createmod.catnip.lang.Lang;
+import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -79,7 +77,7 @@ public enum Mods {
 		if (!isLoaded())
 			return false;
 		Item asItem = entry.asItem();
-		return asItem != null && RegisteredObjects.getKeyOrThrow(asItem)
+		return asItem != null && CatnipServices.REGISTRIES.getKeyOrThrow(asItem)
 				.getNamespace()
 				.equals(id);
 	}

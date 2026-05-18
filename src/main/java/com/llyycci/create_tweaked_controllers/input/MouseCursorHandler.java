@@ -16,7 +16,9 @@ public class MouseCursorHandler {
     public static Vec2 vel = null;
     private static MouseHandler m = null;
     private static double lastMouseEventTime;
+	private static double scrollDelta;
     private static boolean mouseLockActive = false;
+	private static boolean shouldCancelScroll = false;
     private static float deltaT = 0;
     private static Vector3f savedRot = new Vector3f();
 
@@ -62,7 +64,16 @@ public class MouseCursorHandler {
         lastPos = tmp;
     }
 
-    public static float GetX(boolean useVelocity) {
+	public static void AddScrollDelta(double delta) { scrollDelta += delta; }
+
+	public static void ResetScrollDelta() { scrollDelta = 0; }
+
+	public static double GetScrollDelta() { return scrollDelta; }
+
+	public static void SetShouldCancelScroll(boolean cancel ) { shouldCancelScroll = cancel; }
+
+	public static boolean ShouldCancelScroll() { return shouldCancelScroll; }
+	public static float GetX(boolean useVelocity) {
         if (useVelocity) {
             return vel.x;
         } else {
@@ -103,5 +114,9 @@ public class MouseCursorHandler {
         player.yBob = savedRot.y;
         player.xBobO = savedRot.x;
         player.yBobO = savedRot.y;
+		player.xRotO = savedRot.x;
+		player.yRotO = savedRot.y;
+		player.yHeadRot = savedRot.y;
+		player.yHeadRotO = savedRot.y;
     }
 }

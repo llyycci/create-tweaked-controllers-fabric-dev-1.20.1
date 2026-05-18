@@ -21,13 +21,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.CreateClient;
+//import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.redstone.link.LinkBehaviour;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerClientHandler;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.utility.Components;
 import com.simibubi.create.foundation.utility.ControlsUtil;
+import net.createmod.catnip.outliner.Outliner;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -113,6 +113,7 @@ public class TweakedLinkedControllerClientHandler {
 	protected static void onReset() {
 		TweakedControlsUtil.FreeFocus();
 		MouseCursorHandler.DeactivateMouseLock(); // Make sure to free the camera when exiting the controller
+		MouseCursorHandler.SetShouldCancelScroll(false); // ...and free the mouse scroll wheel too
 		selectedLocation = BlockPos.ZERO;
 		buttonPacketCooldown = 0;
 		axisPacketCooldown = 0;
@@ -141,6 +142,9 @@ public class TweakedLinkedControllerClientHandler {
 
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
+		//如果玩家不存在，直接返回，防止空指针异常
+		if (player == null)
+			return;
 		ItemStack heldItem = player.getMainHandItem();
 
 		if (player.isSpectator()) {
@@ -183,6 +187,7 @@ public class TweakedLinkedControllerClientHandler {
 		TweakedLinkedControllerItemRenderer.tick();
 		//Active模式
 		if (MODE == Mode.ACTIVE) {
+			MouseCursorHandler.SetShouldCancelScroll(TweakedControlsUtil.profile.hasMouseScroll);
 			short pressedKeys = TweakedControlsUtil.output.EncodeButtons();
 			if (pressedKeys != buttonStates) {
 				if ((pressedKeys & ~buttonStates) != 0) {
@@ -219,10 +224,11 @@ public class TweakedLinkedControllerClientHandler {
 		}
 
 		if (MODE == Mode.BIND) {
+			MouseCursorHandler.SetShouldCancelScroll(TweakedControlsUtil.profile.hasMouseScroll);
 			VoxelShape shape = mc.level.getBlockState(selectedLocation)
 					.getShape(mc.level, selectedLocation);
 			if (!shape.isEmpty())
-				CreateClient.OUTLINER.showAABB("controller", shape.bounds()
+				Outliner.getInstance().showAABB("controller", shape.bounds()
 								.move(selectedLocation))
 						.colored(0x0104FF)
 						.lineWidth(1 / 16f);
@@ -264,8 +270,7 @@ public class TweakedLinkedControllerClientHandler {
 
 		PoseStack poseStack = graphics.pose();
 		poseStack.pushPose();
-		Screen tooltipScreen = new Screen(Components.immutableEmpty()) {
-		};
+		Screen tooltipScreen = new Screen(CommonComponents.EMPTY) {};
 		tooltipScreen.init(mc, window.getGuiScaledWidth(), window.getGuiScaledHeight());
 
 		List<Component> list = new ArrayList<>();

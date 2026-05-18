@@ -8,7 +8,7 @@ import com.llyycci.create_tweaked_controllers.controller.TweakedLinkedController
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.simibubi.create.foundation.utility.AdventureUtil;
-import com.simibubi.create.foundation.utility.Couple;
+import net.createmod.catnip.data.Couple;
 
 import com.tterrag.registrate.fabric.EnvExecutor;
 

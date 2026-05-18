@@ -12,24 +12,20 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public class MouseAxisInput implements GenericInput
-{
+public class MouseAxisInput implements GenericInput {
     public boolean useVelocity = false;
     public boolean isYAxis = false;
     public float minBound = 0.0f;
     public float maxBound = 1000.0f;
 
-    public MouseAxisInput(boolean axis, float min, float max, boolean useVel)
-    {
+    public MouseAxisInput(boolean axis, float min, float max, boolean useVel) {
         this.isYAxis = axis;
         this.minBound = min;
         this.maxBound = max;
         this.useVelocity = useVel;
     }
 
-    public MouseAxisInput()
-    {
-    }
+    public MouseAxisInput() {}
 
     @Override
     public boolean GetButtonValue()
@@ -38,8 +34,7 @@ public class MouseAxisInput implements GenericInput
     }
 
     @Override
-    public float GetAxisValue()
-    {
+    public float GetAxisValue() {
         if (!IsInputValid()) return 0;
         float v = isYAxis ? MouseCursorHandler.GetY(useVelocity) : MouseCursorHandler.GetX(useVelocity);
         v = (v - minBound) / (maxBound - minBound);
@@ -49,24 +44,17 @@ public class MouseAxisInput implements GenericInput
     }
 
     @Override
-    public MutableComponent GetDisplayName()
-    {
+    public MutableComponent GetDisplayName() {
         String a = "";
-        if (minBound >= 0 && maxBound >= 0)
-        {
+        if (minBound >= 0 && maxBound >= 0) {
             a = "+";
-        }
-        else if (minBound <= 0 && maxBound <= 0)
-        {
+        } else if (minBound <= 0 && maxBound <= 0) {
             a = "-";
         }
         a = a + (isYAxis ? 'Y' : 'X');
-        if (useVelocity)
-        {
+        if (useVelocity) {
             return Create_Tweaked_Controllers.translateDirect("gui_input_cursor_vel", a);
-        }
-        else
-        {
+        } else {
             return Create_Tweaked_Controllers.translateDirect("gui_input_cursor_pos", a);
         }
 
@@ -78,9 +66,14 @@ public class MouseAxisInput implements GenericInput
         return minBound != maxBound;
     }
 
-    @Override
-    public void Serialize(DataOutputStream buf) throws IOException
-    {
+	@Override
+	public boolean IsDataCoherent() {
+		return !Float.isNaN(minBound) && !Float.isNaN(maxBound) &&
+				Float.isFinite(minBound) && Float.isFinite(maxBound);
+	}
+
+	@Override
+    public void Serialize(DataOutputStream buf) throws IOException {
         byte val = (byte)((useVelocity ? 0x1 : 0) | (isYAxis ? 0x2 : 0));
         buf.writeByte(val);
         buf.writeFloat(minBound);
@@ -88,8 +81,7 @@ public class MouseAxisInput implements GenericInput
     }
 
     @Override
-    public void Deserialize(DataInputStream buf) throws IOException
-    {
+    public void Deserialize(DataInputStream buf) throws IOException {
         Byte val = buf.readByte();
         useVelocity = (val & 0x1) != 0;
         isYAxis = (val & 0x2) != 0;
@@ -110,13 +102,11 @@ public class MouseAxisInput implements GenericInput
     }
 
     @Override
-    public GenericInputScreen OpenConfigScreen(Screen previous, Component comp)
-    {
+    public GenericInputScreen OpenConfigScreen(Screen previous, Component comp) {
         return new MouseAxisScreen(previous, comp, this);
     }
 
-    public float GetRawInput()
-    {
+    public float GetRawInput() {
         if (!IsInputValid()) return 0;
         return isYAxis ? MouseCursorHandler.GetY(useVelocity) : MouseCursorHandler.GetX(useVelocity);
     }

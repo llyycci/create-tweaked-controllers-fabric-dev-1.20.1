@@ -10,16 +10,19 @@ import com.llyycci.create_tweaked_controllers.packet.ModPackets;
 import com.llyycci.create_tweaked_controllers.tabs.CTC_CreativeTabs;
 import com.simibubi.create.Create;
 
+import com.simibubi.create.CreateBuildInfo;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 
-import com.simibubi.create.foundation.utility.Components;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.LangBuilder;
+//import com.simibubi.create.foundation.utility.Components;
+//import com.simibubi.create.foundation.utility.Lang;
+//import com.simibubi.create.foundation.utility.LangBuilder;
+import net.createmod.catnip.lang.LangBuilder;
 
 import io.github.fabricators_of_create.porting_lib.util.EnvExecutor;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -35,7 +38,7 @@ public class Create_Tweaked_Controllers implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		try {
-			LOGGER.info("Create addon mod [{}] is loading alongside Create [{}]!", NAME, Create.VERSION);
+			LOGGER.info("Create addon mod [{}] is loading alongside Create [{}]!", NAME, CreateBuildInfo.VERSION);
 			LOGGER.info(EnvExecutor.unsafeRunForDist(
 					() -> () -> "{} is accessing Porting Lib from the client!",
 					() -> () -> "{} is accessing Porting Lib from the server!"
@@ -65,11 +68,11 @@ public class Create_Tweaked_Controllers implements ModInitializer {
 		return REGISTRATE;
 	}
 	public static MutableComponent translateDirect(String key, Object... args) {
-		return Components.translatable(Create_Tweaked_Controllers.ID + "." + key, Lang.resolveBuilders(args));
+		return Component.translatable(Create_Tweaked_Controllers.ID + "." + key, LangBuilder.resolveBuilders(args));
 	}
 
 	public static MutableComponent translateDirectRaw(String key, Object... args) {
-		return Components.translatable(key, Lang.resolveBuilders(args));
+		return Component.translatable(key, LangBuilder.resolveBuilders(args));
 	}
 
 	public static LangBuilder builder() {

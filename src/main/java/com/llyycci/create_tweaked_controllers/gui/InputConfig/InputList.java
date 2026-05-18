@@ -5,7 +5,7 @@ import com.llyycci.create_tweaked_controllers.controller.TweakedControlsUtil;
 import com.llyycci.create_tweaked_controllers.gui.ModControllerConfigScreen;
 import com.llyycci.create_tweaked_controllers.input.GamepadInputs;
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.foundation.gui.ScreenOpener;
+import net.createmod.catnip.gui.ScreenOpener;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

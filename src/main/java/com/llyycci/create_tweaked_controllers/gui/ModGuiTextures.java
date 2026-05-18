@@ -1,7 +1,7 @@
 package com.llyycci.create_tweaked_controllers.gui;
 
 import com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers;
-import com.simibubi.create.foundation.gui.element.ScreenElement;
+import net.createmod.catnip.gui.element.ScreenElement;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

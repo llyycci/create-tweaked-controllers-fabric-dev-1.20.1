@@ -6,7 +6,7 @@ import com.llyycci.create_tweaked_controllers.controller.ControllerRedstoneOutpu
 import com.llyycci.create_tweaked_controllers.controller.TweakedLinkedControllerServerHandler;
 import com.llyycci.create_tweaked_controllers.item.TweakedLinkedControllerItem;
 import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency;
-import com.simibubi.create.foundation.utility.Couple;
+import net.createmod.catnip.data.Couple;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -66,8 +66,17 @@ public class TweakedLinkedControllerButtonPacket extends TweakedLinkedController
         ArrayList<Couple<Frequency>> buttonCouples = new ArrayList<>(15);
         ArrayList<Boolean> buttonValues = new ArrayList<>(15);
         for (int i = 0; i < 15; ++i) {
-            buttonCouples.add(TweakedLinkedControllerItem.toFrequency(heldItem, i));
-            buttonValues.add((buttonStates & 1 << i) != 0);
+			boolean buttonValue = (buttonStates & (1 << i)) != 0;
+			Couple<Frequency> targetFreq = TweakedLinkedControllerItem.toFrequency(heldItem, i);
+			int target = buttonCouples.indexOf(targetFreq);
+			if (target >= 0)
+			{
+				boolean other = buttonValues.get(target);
+				buttonValues.set(target, other || buttonValue);
+				continue;
+			}
+			buttonCouples.add(targetFreq);
+			buttonValues.add(buttonValue);
         }
         TweakedLinkedControllerServerHandler.ReceivePressed(world, pos, uniqueID, buttonCouples, buttonValues);
 		//testLog

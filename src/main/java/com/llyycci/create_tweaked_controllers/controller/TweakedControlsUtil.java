@@ -104,7 +104,7 @@ public class TweakedControlsUtil {
             GamepadInputs.GetControls();
             FillGamepadInputs(useFullPrec);
         }
-
+        MouseCursorHandler.ResetScrollDelta();
     }
 
     public static void FillInputs(boolean useFullPrec) {

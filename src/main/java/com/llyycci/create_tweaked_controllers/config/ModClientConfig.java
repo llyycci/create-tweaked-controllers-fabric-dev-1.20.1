@@ -1,6 +1,6 @@
 package com.llyycci.create_tweaked_controllers.config;
 
-import com.simibubi.create.foundation.config.ConfigBase;
+import net.createmod.catnip.config.ConfigBase;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 

@@ -3,10 +3,10 @@ package com.llyycci.create_tweaked_controllers.gui;
 import com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers;
 import com.llyycci.create_tweaked_controllers.config.ModClientConfig;
 import com.llyycci.create_tweaked_controllers.config.ModConfigs;
-import com.simibubi.create.foundation.config.ui.ConfigScreen;
-import com.simibubi.create.foundation.config.ui.SubMenuConfigScreen;
-import com.simibubi.create.foundation.gui.AbstractSimiScreen;
-import com.simibubi.create.foundation.gui.ScreenOpener;
+import net.createmod.catnip.config.ui.ConfigScreen;
+import net.createmod.catnip.config.ui.SubMenuConfigScreen;
+import net.createmod.catnip.gui.AbstractSimiScreen;
+import net.createmod.catnip.gui.ScreenOpener;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;

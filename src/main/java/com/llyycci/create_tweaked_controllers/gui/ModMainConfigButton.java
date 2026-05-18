@@ -4,8 +4,7 @@ import com.llyycci.create_tweaked_controllers.Create_Tweaked_Controllers;
 import com.llyycci.create_tweaked_controllers.config.ModClientConfig;
 import com.llyycci.create_tweaked_controllers.config.ModConfigs;
 import com.llyycci.create_tweaked_controllers.item.ModItems;
-import com.simibubi.create.foundation.gui.ScreenOpener;
-import com.simibubi.create.foundation.utility.Components;
+import net.createmod.catnip.gui.ScreenOpener;
 
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
@@ -18,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.CommonComponents;
 
 import org.apache.commons.lang3.mutable.MutableObject;
 
@@ -30,13 +30,16 @@ public class ModMainConfigButton extends Button {
 	public static final ItemStack ICON = ModItems.TWEAKED_LINKED_CONTROLLER.asStack(); // TODO maybe put an icon
 
 	public ModMainConfigButton(int x, int y) {
-		super(x, y, 20, 20, Components.immutableEmpty	(), ModMainConfigButton::click, DEFAULT_NARRATION);
+		super(x, y, 20, 20, CommonComponents.EMPTY, ModMainConfigButton::click, DEFAULT_NARRATION);
 		//testLog
 		Create_Tweaked_Controllers.LOGGER.info("Button Pos x: {}, y: {}", x, y);
 	}
 
 	@Override
 	public void renderString(GuiGraphics graphics, Font pFont, int pColor) {
+		// This prevents a crash with "remove loading screens", don't listen to the code cleanup recommendation
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.getItemRenderer().getModel(ICON, null, null, 0) != null)
 		graphics.renderItem(ICON, getX() + 2, getY() + 2);
 	}
 
